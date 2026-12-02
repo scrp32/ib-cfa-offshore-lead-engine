@@ -1,0 +1,37 @@
+name: Scrape Offshore IB & CFA Leads
+
+on:
+  schedule:
+    - cron: "30 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-leads:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run IB & CFA Scraper
+        run: python ib_cfa_scraper.py
+
+      - name: Save updated DB and CSV leads
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -f offshore_ib_leads.db new_ib_leads.csv
+          git diff --staged --quiet || git commit -m "chore: update scraped IB/CFA leads [skip ci]"
+          git push
