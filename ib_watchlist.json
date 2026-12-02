@@ -1,0 +1,372 @@
+[
+  {
+    "name": "Morgans Financial",
+    "domain": "morgans.com.au",
+    "ats": "greenhouse",
+    "slug": "morgans",
+    "jurisdiction": "AU",
+    "region": "global",
+    "active_jobs": 5,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "AlphaSights",
+    "domain": "alphasights.com",
+    "ats": "greenhouse",
+    "slug": "alphasights",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 70,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "AlphaSights",
+    "domain": "alphasights.com",
+    "ats": "bamboohr",
+    "slug": "alphasights",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 0,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Autonomous Research",
+    "domain": "autonomous.com",
+    "ats": "bamboohr",
+    "slug": "autonomous",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 3,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Clearwater International",
+    "domain": "clearwatercf.com",
+    "ats": "greenhouse",
+    "slug": "clearwater",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 16,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "greenhouse",
+    "slug": "andurilindustries",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 2621,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "greenhouse",
+    "slug": "platacard",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 163,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "greenhouse",
+    "slug": "nerostechnologies",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 110,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "greenhouse",
+    "slug": "trueanomalyinc",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 215,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "ashby",
+    "slug": "abridge",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 34,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "ashby",
+    "slug": "halter",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 260,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "ashby",
+    "slug": "fluidstack",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 234,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "ashby",
+    "slug": "harvey",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 379,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Dealroom",
+    "domain": "dealroom.co",
+    "ats": "ashby",
+    "slug": "horizon3ai",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 203,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Liberum / Panmure Liberum",
+    "domain": "panmureliberum.com",
+    "ats": "bamboohr",
+    "slug": "panmure",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 2,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "New Street Research",
+    "domain": "newstreetresearch.com",
+    "ats": "greenhouse",
+    "slug": "new",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 1,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Third Bridge",
+    "domain": "thirdbridge.com",
+    "ats": "greenhouse",
+    "slug": "thirdbridge",
+    "jurisdiction": "UK",
+    "region": "global",
+    "active_jobs": 158,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Accordion",
+    "domain": "accordion.com",
+    "ats": "greenhouse",
+    "slug": "accordion",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 54,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "AGC Partners",
+    "domain": "agcpartners.com",
+    "ats": "bamboohr",
+    "slug": "agc",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 8,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Benchmark International",
+    "domain": "benchmarkintl.com",
+    "ats": "bamboohr",
+    "slug": "benchmark",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 9,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Tegus / AlphaSense",
+    "domain": "alpha-sense.com",
+    "ats": "greenhouse",
+    "slug": "alphasense",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 169,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "Capstone Partners",
+    "domain": "capstonepartners.com",
+    "ats": "bamboohr",
+    "slug": "capstone",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 22,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "CB Insights",
+    "domain": "cbinsights.com",
+    "ats": "greenhouse",
+    "slug": "cbinsights",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 3,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "CFGI",
+    "domain": "cfgi.com",
+    "ats": "lever",
+    "slug": "cfgi",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 76,
+    "discovery_method": "careers_page_scrape"
+  },
+  {
+    "name": "crossCountry Consulting",
+    "domain": "crosscountry-consulting.com",
+    "ats": "lever",
+    "slug": "crosscountry-consulting",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 90,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "D.A. Davidson",
+    "domain": "dadavidson.com",
+    "ats": "lever",
+    "slug": "dadavidson",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 41,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Guidepoint",
+    "domain": "guidepoint.com",
+    "ats": "greenhouse",
+    "slug": "guidepoint",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 107,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Houlihan Lokey",
+    "domain": "hl.com",
+    "ats": "bamboohr",
+    "slug": "houlihancapital",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 1,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Kroll",
+    "domain": "kroll.com",
+    "ats": "bamboohr",
+    "slug": "kroll",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 9,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "LionTree",
+    "domain": "liontree.com",
+    "ats": "greenhouse",
+    "slug": "liontree",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 2,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "meridian Capital",
+    "domain": "meridianib.com",
+    "ats": "greenhouse",
+    "slug": "meridian",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 3,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "meridian Capital",
+    "domain": "meridianib.com",
+    "ats": "greenhouse",
+    "slug": "meridianpartners",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 3,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Raine Group",
+    "domain": "raine.com",
+    "ats": "lever",
+    "slug": "raine",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 1,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Riveron",
+    "domain": "riveron.com",
+    "ats": "ashby",
+    "slug": "riveron",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 61,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Scalar",
+    "domain": "scalar.io",
+    "ats": "ashby",
+    "slug": "scalar",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 5,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Solomon Partners",
+    "domain": "solomonpartners.com",
+    "ats": "bamboohr",
+    "slug": "solomonpartners",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 3,
+    "discovery_method": "slug_permutation"
+  },
+  {
+    "name": "Stout",
+    "domain": "stout.com",
+    "ats": "ashby",
+    "slug": "stout",
+    "jurisdiction": "US",
+    "region": "global",
+    "active_jobs": 0,
+    "discovery_method": "slug_permutation"
+  }
+]
