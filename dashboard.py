@@ -125,6 +125,7 @@ def build_md_pitch(row: pd.Series) -> str:
     title = row["title"]
     track = row["Practice Track"]
     tier = str(row["lead_tier"])
+    channel = str(row["Channel"])
 
     capability_hook = {
         "Valuation & Transaction Advisory": "409A valuations, ASC 805 purchase price allocations, DCF/option-pricing models, and QoE databooks",
@@ -132,6 +133,13 @@ def build_md_pitch(row: pd.Series) -> str:
         "Investment Banking & M&A": "buyer/target screening lists, trading & precedent transaction comps, CIM sections, and live deal models",
         "PE / Credit / Financial Modeling": "LBO sensitivities, portfolio company KPI monitoring, credit memos, and IC decks",
     }.get(track, "institutional-grade financial modeling, valuation, and research deliverables")
+
+    if channel == "Reddit Deal Community":
+        return f"""Reddit Reply / DM Angle for {company}:
+
+Hey — saw your post regarding {title}. We run a Chartered Accountant and CFA-qualified offshore deal & modeling pod out of Gurugram, India supporting US/UK boutique advisory, valuation (409A/ASC 805), and research teams.
+
+If you're looking for dedicated white-label analyst capacity without the 6–8 week hiring and training lag, happy to share a couple of anonymized sample models and walk through how we structure NDA/VDR workflows."""
 
     if tier.startswith("Tier 2"):
         opening = (
@@ -190,7 +198,7 @@ def main() -> None:
     if not csv_raw:
         st.warning(
             "`new_ib_leads.csv` was not found yet. "
-            "Run **Seed IB/Valuation Firm Directory** → **Discover IB ATS Slugs** → **Scrape IB/CFA Leads** in GitHub Actions first."
+            "Run **Seed IB & Valuation Firm Directory** → **Discover IB ATS Slugs** → **Scrape Offshore IB & CFA Leads** in GitHub Actions first."
         )
         st.metric("Monitored ATS Boards", watchlist_count)
         st.stop()
@@ -216,7 +224,7 @@ def main() -> None:
 
     st.divider()
 
-    f1, f2, f3, f4, f5 = st.columns([1.3, 1.0, 1.4, 1.2, 1.7])
+    f1, f2, f3, f4, f5 = st.columns([1.3, 1.0, 1.4, 1.3, 1.7])
     with f1:
         selected_tiers = st.multiselect("Lead Tier", options=sorted(df["lead_tier"].unique()), placeholder="All Tiers")
     with f2:
@@ -224,7 +232,8 @@ def main() -> None:
     with f3:
         selected_track = st.multiselect("Practice Track", options=sorted(df["Practice Track"].unique()), placeholder="All Tracks")
     with f4:
-        selected_channel = st.multiselect("Source Channel", options=sorted(df["Channel"].unique()), placeholder="All Sources")
+        all_channels = ["Direct Firm ATS", "LinkedIn", "Reddit Deal Community", "Remote Job Board"]
+        selected_channel = st.multiselect("Source Channel", options=all_channels, placeholder="All Sources")
     with f5:
         search_q = st.text_input("Search Firm, Role, or Keyword", placeholder="e.g., 409A, Equity Research, DCF, Kroll")
 
@@ -280,7 +289,7 @@ def main() -> None:
             st.link_button("View Original Posting ↗", chosen_row["url"], use_container_width=True)
         with c_right:
             pitch_text = build_md_pitch(chosen_row)
-            st.text_area("Copy-ready outreach email:", value=pitch_text, height=270)
+            st.text_area("Copy-ready outreach draft:", value=pitch_text, height=270)
 
 
 if __name__ == "__main__":
