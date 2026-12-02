@@ -25,19 +25,23 @@ ROLE_KEYWORDS = [
     "fairness opinion", "buy-side", "buyside", "sell-side", "sellside",
     "private equity", "venture capital", "credit analyst", "credit research",
     "fixed income", "portfolio analyst", "investment analyst", "cfa", "deal advisory",
-    "transaction advisory", "due diligence", "quality of earnings", "qoe"
+    "transaction advisory", "due diligence", "quality of earnings", "qoe",
+    "fp&a", "financial planning", "corporate development", "corp dev",
+    "fund accounting", "fund accountant", "restructuring", "turnaround",
+    "capital markets", "investor relations", "esg analyst", "credit underwriting",
+    "financial analyst", "finance expert"
 ]
 
 CAPITAL_MARKETS_AND_JURISDICTION_SIGNALS = [
-    # Domain & technical signals
     "cfa", "dcf", "lbo", "409a", "asc 805", "asc 350", "ifrs 3", "fairness opinion",
     "purchase price allocation", "ppa", "pitchbook", "cim", "information memorandum",
     "trading comps", "transaction comps", "precedent transactions", "earnings model",
     "initiation report", "coverage universe", "bloomberg", "capital iq", "cap iq",
-    "factset", "pitchbook", "morningstar", "private equity", "venture capital",
+    "factset", "morningstar", "private equity", "venture capital",
     "investment bank", "boutique bank", "valuation firm", "research firm",
     "hedge fund", "asset management", "credit fund", "family office",
-    # US / UK / AU / SG / UAE cues
+    "corporate development", "quality of earnings", "qoe", "fp&a", "three-statement",
+    "3-statement", "unit economics", "fund accounting", "nav", "irr", "moic",
     "sec", "10-k", "10-q", "s-1", "us gaap", "wall street", "nyse", "nasdaq", "usd",
     "fca", "lse", "aim", "uk gaap", "city of london", "gbp",
     "asx", "asic", "aud",
@@ -56,16 +60,41 @@ REMOTE_WORK_SIGNALS = [
     "remote", "work from home", "wfh", "telecommute", "virtual", "distributed"
 ]
 
-LINKEDIN_INDIA_QUERIES = [
-    "Equity Research Analyst",
-    "Valuation Analyst 409A",
-    "Investment Banking Analyst",
-    "Financial Modeling CFA",
-    "M&A Research Analyst",
-    "Private Equity Analyst Remote",
+# Expanded LinkedIn queries across India & Global Remote
+LINKEDIN_SEARCH_MATRIX = [
+    ("Equity Research Analyst", "India", 0),
+    ("Equity Research Analyst", "India", 25),
+    ("Valuation Analyst 409A", "India", 0),
+    ("Investment Banking Analyst", "India", 0),
+    ("Investment Banking Analyst", "India", 25),
+    ("Financial Modeling CFA", "India", 0),
+    ("M&A Research Analyst", "India", 0),
+    ("Private Equity Analyst", "India", 0),
+    ("Quality of Earnings FDD", "India", 0),
+    ("Credit Research Analyst", "India", 0),
+    ("Corporate Development Analyst", "India", 0),
+    ("FP&A Financial Modeling", "India", 0),
+    ("Equity Research Remote", "United States", 0),
+    ("Valuation Analyst Remote", "United States", 0),
 ]
 
-REDDIT_SUBREDDITS = ["FinancialCareers", "SecurityAnalysis", "Valuation"]
+HIMALAYAS_QUERIES = [
+    "equity research",
+    "valuation",
+    "investment banking",
+    "M&A",
+    "financial modeling",
+    "private equity",
+]
+
+REDDIT_SUBREDDITS = [
+    "FinancialCareers",
+    "SecurityAnalysis",
+    "Valuation",
+    "investmentbanking",
+    "PrivateEquity",
+    "FPandA",
+]
 
 
 def init_db() -> sqlite3.Connection:
@@ -397,7 +426,127 @@ async def fetch_bamboohr_firm(
     return results
 
 
-async def fetch_linkedin_india_remote(
+async def fetch_smartrecruiters_firm(
+    client: httpx.AsyncClient,
+    semaphore: asyncio.Semaphore,
+    firm: dict[str, str],
+) -> list[dict[str, Any]]:
+    slug = firm["slug"]
+    url = f"https://api.smartrecruiters.com/v1/companies/{slug}/postings"
+
+    async with semaphore:
+        resp = await client.get(url, params={"limit": 100}, timeout=20.0)
+        if resp.status_code == 404:
+            return []
+        resp.raise_for_status()
+
+    results = []
+    for item in resp.json().get("content", []):
+        loc_obj = item.get("location") or {}
+        is_remote = bool(loc_obj.get("remote"))
+        loc_parts = [
+            loc_obj.get("city", ""),
+            loc_obj.get("region", ""),
+            loc_obj.get("country", ""),
+        ]
+        if is_remote:
+            loc_parts.append("Remote")
+        location_str = " | ".join(dict.fromkeys(x for x in loc_parts if x))
+        dept = (item.get("department") or {}).get("label", "")
+        posting_id = item.get("id", "")
+
+        results.append({
+            "source": f"SmartRecruiters ({slug})",
+            "title": item.get("name", ""),
+            "company": firm["name"],
+            "location": location_str,
+            "url": f"https://jobs.smartrecruiters.com/{slug}/{posting_id}",
+            "description": f"{dept} {location_str}",
+            "known_jurisdiction": firm.get("jurisdiction"),
+            "is_remote_flag": is_remote or "remote" in location_str.lower(),
+        })
+    return results
+
+
+async def fetch_himalayas(
+    client: httpx.AsyncClient,
+    semaphore: asyncio.Semaphore,
+) -> list[dict[str, Any]]:
+    """Polls Himalayas.app public search API for worldwide/remote finance, M&A, valuation, and research roles."""
+    base_url = "https://himalayas.app/jobs/api/search"
+    results: list[dict[str, Any]] = []
+    seen_guids: set[str] = set()
+
+    for query in HIMALAYAS_QUERIES:
+        async with semaphore:
+            await asyncio.sleep(0.5)
+            try:
+                resp = await client.get(base_url, params={"q": query, "sort": "recent"}, timeout=20.0)
+                if resp.status_code != 200:
+                    continue
+                jobs = resp.json().get("jobs", [])
+            except Exception:
+                continue
+
+        for j in jobs:
+            guid = str(j.get("guid") or j.get("applicationLink") or "")
+            if not guid or guid in seen_guids:
+                continue
+            seen_guids.add(guid)
+
+            loc_restrictions = j.get("locationRestrictions") or []
+            if not loc_restrictions:
+                loc_str = "Worldwide Remote"
+            else:
+                loc_str = " | ".join(str(x) for x in loc_restrictions)
+
+            results.append({
+                "source": "Himalayas",
+                "title": j.get("title", ""),
+                "company": j.get("companyName", ""),
+                "location": loc_str,
+                "url": j.get("applicationLink") or guid,
+                "description": clean_html(j.get("description") or j.get("excerpt", "")),
+                "known_jurisdiction": None,
+                "is_remote_flag": True,
+                "extra_signals": ["himalayas:remote"],
+            })
+
+    return results
+
+
+async def fetch_remoteok(client: httpx.AsyncClient) -> list[dict[str, Any]]:
+    """Polls RemoteOK's public JSON API for remote finance & analyst roles."""
+    resp = await client.get(
+        "https://remoteok.com/api",
+        headers={"User-Agent": "OffshoreIBCFAMonitor/2.0"},
+        timeout=20.0,
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    if not isinstance(payload, list):
+        return []
+
+    results = []
+    # Index 0 is legal metadata notice on RemoteOK API
+    for item in payload[1:]:
+        if not isinstance(item, dict) or not item.get("position"):
+            continue
+        tags = " ".join(item.get("tags") or [])
+        results.append({
+            "source": "RemoteOK",
+            "title": item.get("position", ""),
+            "company": item.get("company", ""),
+            "location": item.get("location") or "Worldwide",
+            "url": item.get("url", ""),
+            "description": f"{tags} {clean_html(item.get('description', ''))}",
+            "known_jurisdiction": None,
+            "is_remote_flag": True,
+        })
+    return results
+
+
+async def fetch_linkedin_expanded(
     client: httpx.AsyncClient,
     semaphore: asyncio.Semaphore,
 ) -> list[dict[str, Any]]:
@@ -412,12 +561,12 @@ async def fetch_linkedin_india_remote(
     results: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
 
-    for query in LINKEDIN_INDIA_QUERIES:
+    for query, geo, start_offset in LINKEDIN_SEARCH_MATRIX:
         params = {
             "keywords": query,
-            "location": "India",
+            "location": geo,
             "f_TPR": "r604800",
-            "start": 0,
+            "start": start_offset,
         }
         async with semaphore:
             await asyncio.sleep(0.8)
@@ -445,18 +594,19 @@ async def fetch_linkedin_india_remote(
 
             title = title_el.get_text(strip=True)
             company = company_el.get_text(strip=True)
-            loc = loc_el.get_text(strip=True) if loc_el else "India"
+            loc = loc_el.get_text(strip=True) if loc_el else geo
 
+            is_india = geo == "India"
             results.append({
-                "source": "LinkedIn India",
+                "source": "LinkedIn India" if is_india else "LinkedIn US Remote",
                 "title": title,
                 "company": company,
-                "location": f"{loc} (India)",
+                "location": f"{loc} ({geo})",
                 "url": raw_url,
-                "description": f"{query} {title} {company} India cfa dcf",
-                "known_jurisdiction": None,
+                "description": f"{query} {title} {company} {geo} cfa dcf",
+                "known_jurisdiction": None if is_india else "US",
                 "is_remote_flag": True,
-                "extra_signals": ["cfa", "linkedin:india_listing"],
+                "extra_signals": ["cfa", "linkedin:india_listing" if is_india else "linkedin:us_remote"],
             })
 
     return results
@@ -466,10 +616,11 @@ async def fetch_reddit_ib_signals(
     client: httpx.AsyncClient,
     semaphore: asyncio.Semaphore,
 ) -> list[dict[str, Any]]:
-    headers = {"User-Agent": "script:ib-cfa-offshore-monitor:v1.0"}
+    headers = {"User-Agent": "script:ib-cfa-offshore-monitor:v2.0"}
     intent_terms = (
         "offshore", "outsourcing", "outsource", "india", "409a",
-        "financial modeling", "pitchbook", "analyst capacity", "white label"
+        "financial modeling", "pitchbook", "analyst capacity", "white label",
+        "equity research", "qoe", "quality of earnings", "valuation"
     )
     results: list[dict[str, Any]] = []
 
@@ -600,20 +751,23 @@ ATS_FETCHERS = {
     "ashby": fetch_ashby_firm,
     "workable": fetch_workable_firm,
     "bamboohr": fetch_bamboohr_firm,
+    "smartrecruiters": fetch_smartrecruiters_firm,
 }
 
 
 async def run_scraper() -> None:
     watchlist = load_watchlist()
     semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
-    headers = {"User-Agent": "OffshoreIBCFAMonitor/1.0"}
+    headers = {"User-Agent": "OffshoreIBCFAMonitor/2.0"}
 
     async with httpx.AsyncClient(headers=headers, follow_redirects=True) as client:
         tasks = [
             fetch_remotive(client),
             fetch_jobicy(client),
             fetch_weworkremotely(client),
-            fetch_linkedin_india_remote(client, semaphore),
+            fetch_remoteok(client),
+            fetch_himalayas(client, semaphore),
+            fetch_linkedin_expanded(client, semaphore),
             fetch_reddit_ib_signals(client, semaphore),
         ]
 
