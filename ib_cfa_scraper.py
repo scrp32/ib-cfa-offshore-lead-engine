@@ -616,7 +616,10 @@ async def fetch_reddit_ib_signals(
     client: httpx.AsyncClient,
     semaphore: asyncio.Semaphore,
 ) -> list[dict[str, Any]]:
-    headers = {"User-Agent": "script:ib-cfa-offshore-monitor:v2.0"}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (compatible; RSSReader/1.0; +https://github.com/scrp32)",
+        "Accept": "application/rss+xml, application/xml, text/xml",
+    }
     intent_terms = (
         "offshore", "outsourcing", "outsource", "india", "409a",
         "financial modeling", "pitchbook", "analyst capacity", "white label",
@@ -625,50 +628,54 @@ async def fetch_reddit_ib_signals(
     results: list[dict[str, Any]] = []
 
     for sub in REDDIT_SUBREDDITS:
-        url = f"https://www.reddit.com/r/{sub}/search.json"
+        url = f"https://www.reddit.com/r/{sub}/search.rss"
         params = {
-            "q": "offshore OR outsourcing OR India OR \"409a\" OR \"financial modeling\" OR \"white label\"",
+            "q": "offshore OR outsourcing OR India OR 409a OR \"financial modeling\" OR \"white label\"",
             "restrict_sr": "1",
             "sort": "new",
-            "t": "week",
-            "limit": 25,
+            "t": "month",
         }
         async with semaphore:
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(1.2)
             try:
                 resp = await client.get(url, params=params, headers=headers, timeout=20.0)
                 if resp.status_code != 200:
+                    print(f"[WARN] Reddit r/{sub} RSS returned HTTP {resp.status_code}")
                     continue
-                children = resp.json().get("data", {}).get("children", [])
-            except Exception:
+                root = ET.fromstring(resp.text)
+            except Exception as exc:
+                print(f"[WARN] Reddit r/{sub} RSS parse error: {exc}")
                 continue
 
-        for child in children:
-            post = child.get("data") or {}
-            title = post.get("title", "").strip()
-            selftext = post.get("selftext", "").strip()
-            combined = f"{title} {selftext}".lower()
+        ns = {"atom": "http://www.w3.org/2005/Atom"}
+        for entry in root.findall("atom:entry", ns):
+            title = (entry.findtext("atom:title", default="", namespaces=ns) or "").strip()
+            content_html = entry.findtext("atom:content", default="", namespaces=ns) or ""
+            body_text = clean_html(content_html)
+            combined = f"{title} {body_text}".lower()
 
             if not any(term in combined for term in intent_terms):
                 continue
 
-            permalink = post.get("permalink", "")
-            author = post.get("author", "unknown")
+            link_el = entry.find("atom:link", ns)
+            post_url = link_el.get("href", "") if link_el is not None else ""
+            author = entry.findtext("atom:author/atom:name", default="redditor", namespaces=ns)
             matched_terms = [t for t in intent_terms if t in combined]
 
             results.append({
                 "source": f"Reddit r/{sub}",
                 "title": title,
-                "company": f"u/{author} (r/{sub})",
+                "company": f"{author} (r/{sub})",
                 "location": "US / Global Capital Markets Community",
-                "url": f"https://www.reddit.com{permalink}",
-                "description": selftext[:500],
+                "url": post_url,
+                "description": body_text[:500],
                 "known_jurisdiction": "US",
                 "is_remote_flag": True,
                 "forced_tier": "Tier 1: Deal Community Signal",
                 "extra_signals": [f"r/{sub}", "cfa"] + matched_terms,
             })
 
+    print(f"[INFO] Reddit RSS collected {len(results)} matching community threads.")
     return results
 
 
