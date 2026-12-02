@@ -1,0 +1,35 @@
+name: Seed IB & Valuation Firm Directory
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  seed-firms:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run IB/Valuation Directory Seeder
+        run: python seed_ib_firms.py
+
+      - name: Commit seeded firm list
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -f ib_firms_input.csv
+          git diff --staged --quiet || git commit -m "chore: seed IB/Valuation/ER firm directory [skip ci]"
+          git push
