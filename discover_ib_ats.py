@@ -64,11 +64,16 @@ ATS_REGEXES = [
         "global",
         re.compile(r"([a-z0-9-]+)\.bamboohr\.com/(?:careers|jobs)", re.I),
     ),
+    (
+        "smartrecruiters",
+        "global",
+        re.compile(r"(?:jobs|careers|api)\.smartrecruiters\.com/(?:v1/companies/)?([a-z0-9_-]+)", re.I),
+    ),
 ]
 
 IGNORED_TOKENS = {
     "embed", "v1", "v2", "v3", "v0", "boards", "postings", "jobs", "api",
-    "for", "accounts", "posting-api", "job-board", "careers", "www", "app"
+    "for", "accounts", "posting-api", "job-board", "careers", "www", "app", "companies"
 }
 
 
@@ -193,6 +198,17 @@ async def validate_ats_slug(
                     if isinstance(data, dict) and isinstance(data.get("result"), list):
                         return True, len(data["result"])
 
+            elif ats == "smartrecruiters":
+                resp = await client.get(
+                    f"https://api.smartrecruiters.com/v1/companies/{slug}/postings",
+                    params={"limit": 1},
+                    timeout=REQUEST_TIMEOUT,
+                )
+                if resp.status_code == 200:
+                    data = resp.json()
+                    if isinstance(data, dict) and isinstance(data.get("content"), list):
+                        return True, int(data.get("totalFound", len(data["content"])))
+
         except (httpx.HTTPError, ValueError):
             return False, 0
 
@@ -274,7 +290,7 @@ async def discover_for_firm(
                     checked_pairs.add(key)
                     probe_targets.append(key)
 
-        for ats in ("ashby", "workable", "bamboohr"):
+        for ats in ("ashby", "workable", "bamboohr", "smartrecruiters"):
             key = (ats, "global", slug)
             if key not in checked_pairs:
                 checked_pairs.add(key)
@@ -321,7 +337,7 @@ async def run_discovery() -> None:
 
     semaphore = asyncio.Semaphore(MAX_CONCURRENT_PROBES)
     limits = httpx.Limits(max_connections=MAX_CONCURRENT_PROBES, max_keepalive_connections=25)
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; IBCFAAtsDiscoveryBot/1.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; IBCFAAtsDiscoveryBot/2.0)"}
 
     async with httpx.AsyncClient(headers=headers, limits=limits, follow_redirects=True) as client:
         tasks = [discover_for_firm(client, semaphore, firm) for firm in pending_firms]
