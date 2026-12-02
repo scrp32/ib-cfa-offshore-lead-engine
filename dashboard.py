@@ -102,10 +102,10 @@ def enrich_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 
     def map_channel(src: str) -> str:
         s = str(src)
-        if s.startswith(("Greenhouse", "Lever", "Ashby", "Workable", "BambooHR")):
+        if s.startswith(("Greenhouse", "Lever", "Ashby", "Workable", "BambooHR", "SmartRecruiters")):
             return "Direct Firm ATS"
         if s.startswith("LinkedIn"):
-            return "LinkedIn India"
+            return "LinkedIn"
         if s.startswith("Reddit"):
             return "Reddit Deal Community"
         return "Remote Job Board"
